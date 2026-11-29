@@ -25,6 +25,7 @@ export default function OtpVerificationPage() {
   const [successMsg, setSuccessMsg] = useState('');
   const [resendCooldown, setResendCooldown] = useState(60);
   const [resending, setResending] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   const inputRefs = useRef([]);
 
@@ -93,21 +94,24 @@ export default function OtpVerificationPage() {
   };
 
   const handleCompleteVerify = async (codeToVerify) => {
+    if (verifying || loading) return;
     const code = codeToVerify || otpValues.join('');
     if (code.length !== 6) {
       setError('Zəhmət olmasa 6 rəqəmli təsdiqləmə kodunu tam daxil edin.');
       return;
     }
 
+    setVerifying(true);
     setError('');
     try {
       await verify({ email, otp: code });
       setSuccessMsg('Hesabınız uğurla təsdiqləndi! Yönləndirilirsiniz...');
       setTimeout(() => {
         navigate('/donation');
-      }, 1500);
+      }, 1000);
     } catch (err) {
       setError(err.message || 'Təsdiqləmə kodu yalnışdır.');
+      setVerifying(false);
     }
   };
 
@@ -212,10 +216,10 @@ export default function OtpVerificationPage() {
           <button
             type="button"
             onClick={() => handleCompleteVerify()}
-            disabled={loading || otpValues.some(v => v === '')}
+            disabled={loading || verifying || otpValues.some(v => v === '')}
             className="w-full py-4 rounded-xl bg-[#E88560] hover:bg-[#d87652] text-white font-bold text-sm transition-all shadow-lg shadow-[#E88560]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? (
+            {loading || verifying ? (
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
             ) : (
               <>
