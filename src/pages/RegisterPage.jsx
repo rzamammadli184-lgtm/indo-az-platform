@@ -3,11 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { 
   User, 
   Mail, 
-  Lock, 
-  Eye, 
-  EyeOff, 
   ArrowRight, 
-  CheckCircle2, 
   ShieldCheck, 
   Heart,
   Sparkles,
@@ -16,7 +12,6 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { GoogleIcon } from '../components/Icons';
 import ParticleAura from '../components/ParticleAura';
-import GoogleAuthModal from '../components/GoogleAuthModal';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -24,41 +19,73 @@ export default function RegisterPage() {
 
   const [formData, setFormData] = useState({
     fullName: '',
-    email: '',
-    password: '',
-    acceptTerms: true
+    email: ''
   });
 
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [showGoogleModal, setShowGoogleModal] = useState(false);
 
+  // 1. Direct Google Sign-In: Direct to Google's official account selector
+  const handleGoogleDirect = () => {
+    setGoogleLoading(true);
+    setError('');
+
+    // If Google Identity Services (GSI) has a registered client ID
+    if (window.google?.accounts?.oauth2 && import.meta.env.VITE_GOOGLE_CLIENT_ID) {
+      const client = window.google.accounts.oauth2.initTokenClient({
+        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        scope: 'email profile openid',
+        callback: async (res) => {
+          if (res.access_token) {
+            try {
+              const u = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${res.access_token}` }
+              }).then(r => r.json());
+              await loginWithGoogle({
+                email: u.email,
+                fullName: u.name,
+                avatar: u.picture,
+                googleId: u.sub
+              });
+              navigate('/donation');
+            } catch (err) {
+              setError(err.message || 'Google ilə giriş xətası.');
+            } finally {
+              setGoogleLoading(false);
+            }
+          }
+        }
+      });
+      client.requestAccessToken({ prompt: 'select_account' });
+      return;
+    }
+
+    // Direct redirection to Google's official account selector URL
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '1048598402123-indoaz.apps.googleusercontent.com';
+    const redirectUri = window.location.origin + '/donation';
+    const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=token&scope=email%20profile%20openid&prompt=select_account`;
+    
+    // Redirect directly to Google's page
+    window.location.href = googleAuthUrl;
+  };
+
+  // 2. Standard Email + OTP Sign Up / In
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (!formData.fullName.trim()) {
-      setError('Zəhmət olmasa ad və soyadınızı daxil edin.');
-      return;
-    }
     if (!formData.email.trim() || !formData.email.includes('@')) {
-      setError('Düzgün e-poçt ünvanı daxil edin.');
-      return;
-    }
-    if (formData.password.length < 6) {
-      setError('Şifrə ən azı 6 simvoldan ibarət olmalıdır.');
+      setError('Zəhmət olmasa düzgün e-poçt (Gmail) ünvanınızı daxil edin.');
       return;
     }
 
     try {
       const res = await register({
-        fullName: formData.fullName,
-        email: formData.email,
-        password: formData.password
+        fullName: formData.fullName.trim() || formData.email.split('@')[0],
+        email: formData.email.trim()
       });
 
-      // Proceed to OTP Verification page with email state
+      // Proceed immediately to real-time OTP Verification page
       navigate('/otp', { 
         state: { 
           email: formData.email.trim(), 
@@ -67,21 +94,7 @@ export default function RegisterPage() {
         } 
       });
     } catch (err) {
-      setError(err.message || 'Qeydiyyat zamanı xəta baş verdi.');
-    }
-  };
-
-  const handleGoogleSelectAccount = async (accountData) => {
-    setError('');
-    setGoogleLoading(true);
-    try {
-      await loginWithGoogle(accountData);
-      setShowGoogleModal(false);
-      navigate('/donation');
-    } catch (err) {
-      setError(err.message || 'Google ilə giriş xətası.');
-    } finally {
-      setGoogleLoading(false);
+      setError(err.message || 'OTP kodu göndərilərkən xəta baş verdi.');
     }
   };
 
@@ -92,7 +105,7 @@ export default function RegisterPage() {
       <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
-          {/* Left Side: Brand Benefits (matching indo.az/register) */}
+          {/* Left Side: Brand Benefits (matching indo.az) */}
           <div className="lg:col-span-6 space-y-8 hidden lg:block">
             <div className="space-y-3">
               <span className="text-xs uppercase font-semibold text-[#5ECDAF] bg-[#5ECDAF]/10 px-3.5 py-1.5 rounded-full border border-[#5ECDAF]/20 inline-block">
@@ -103,7 +116,7 @@ export default function RegisterPage() {
                 <span className="text-[#E88560]">Yaxşılığın parçası olun.</span>
               </h1>
               <p className="text-base text-gray-300 max-w-lg leading-relaxed">
-                indo.az platformasında qeydiyyatdan keçərək ianələrinizi şəxsi kabinetinizdə izləyin, rəsmi elektron qəbzlər əldə edin və ehtiyac sahiblərinə şəffaf dəstək olun.
+                İnkişafa doğru gedən yolda hər bir ianə şəffaf hesabatlılıq və dövlət qeydiyyatlı zəmanətlə həyata keçirilir.
               </p>
             </div>
 
@@ -165,11 +178,11 @@ export default function RegisterPage() {
                 </div>
               )}
 
-              {/* 1. Google One-Click Registration (For users with Google Account) */}
+              {/* 1. Direct Google Sign-In Button */}
               <div className="space-y-2 mb-6">
                 <button
                   type="button"
-                  onClick={() => setShowGoogleModal(true)}
+                  onClick={handleGoogleDirect}
                   disabled={googleLoading}
                   className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all shadow-lg shadow-black/20 cursor-pointer"
                 >
@@ -183,7 +196,7 @@ export default function RegisterPage() {
                   )}
                 </button>
                 <p className="text-[11px] text-center text-gray-400">
-                  Google hesabı olanlar üçün: Tək kliklə sürətli qeydiyyat (OTP tələb olunmur)
+                  Google hesabı olanlar üçün: Tək kliklə birbaşa giriş
                 </p>
               </div>
 
@@ -197,34 +210,18 @@ export default function RegisterPage() {
                 </span>
               </div>
 
-              {/* 2. Standard Registration (For users without Google) */}
+              {/* 2. Simplified Email + OTP Form */}
               <form onSubmit={handleSubmit} className="space-y-4">
                 
-                {/* Full Name */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-200">Ad və Soyad *</label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      required
-                      placeholder="Məs: Gülarə Məmmədova"
-                      value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#5ECDAF] transition-all"
-                    />
-                  </div>
-                </div>
-
                 {/* Email */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-200">E-poçt Ünvanı *</label>
+                  <label className="text-xs font-semibold text-gray-200">Gmail / E-poçt Ünvanınız *</label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
                     <input
                       type="email"
                       required
-                      placeholder="adiniz@example.com"
+                      placeholder="adiniz@gmail.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#5ECDAF] transition-all"
@@ -232,26 +229,18 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                {/* Password */}
+                {/* Full Name (Optional) */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-200">Şifrə *</label>
+                  <label className="text-xs font-semibold text-gray-200">Ad və Soyad (istəyə bağlı)</label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                    <User className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
                     <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      placeholder="Ən azı 6 simvol"
-                      value={formData.password}
-                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      className="w-full pl-11 pr-11 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#5ECDAF] transition-all"
+                      type="text"
+                      placeholder="Məs: Gülarə Məmmədova"
+                      value={formData.fullName}
+                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                      className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#5ECDAF] transition-all"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
                   </div>
                 </div>
 
@@ -288,14 +277,6 @@ export default function RegisterPage() {
 
         </div>
       </div>
-
-      {/* Interactive Google Sign-In Modal */}
-      <GoogleAuthModal 
-        isOpen={showGoogleModal}
-        onClose={() => setShowGoogleModal(false)}
-        onSelectAccount={handleGoogleSelectAccount}
-        loading={googleLoading}
-      />
     </div>
   );
 }

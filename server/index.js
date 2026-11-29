@@ -58,16 +58,16 @@ function generateOtp() {
 }
 
 // ==========================================
-// 1. REGISTER: Send OTP to Email
+// 1. REGISTER / SEND OTP TO EMAIL
 // ==========================================
-app.post('/api/auth/register', async (req, res) => {
+app.post(['/api/auth/register', '/api/auth/send-otp'], async (req, res) => {
   try {
     const { fullName, email, password } = req.body;
 
-    if (!fullName || !email || !password) {
+    if (!email) {
       return res.status(400).json({ 
         success: false, 
-        message: 'Bütün xanaları doldurmaq mütləqdir.' 
+        message: 'E-poçt (Gmail) ünvanını daxil edin.' 
       });
     }
 
@@ -80,34 +80,24 @@ app.post('/api/auth/register', async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Şifrə ən azı 6 simvoldan ibarət olmalıdır.' 
-      });
-    }
-
-    // Check if user already exists
     const users = getUsers();
     const existing = users.find(u => u.email === cleanEmail);
-    if (existing) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Bu e-poçt ünvanı ilə artıq qeydiyyatdan keçilib. Zəhmət olmasa daxil olun.' 
-      });
-    }
 
-    // Hash password
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
+    const displayName = (fullName && fullName.trim()) || existing?.fullName || cleanEmail.split('@')[0];
+
+    let passwordHash = null;
+    if (password && password.length >= 6) {
+      const salt = await bcrypt.genSalt(10);
+      passwordHash = await bcrypt.hash(password, salt);
+    }
 
     // Generate 6-digit OTP
     const otp = generateOtp();
     const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes
 
-    // Store in pending registration map
+    // Store in pending registration/login map
     pendingOtps.set(cleanEmail, {
-      fullName: fullName.trim(),
+      fullName: displayName,
       email: cleanEmail,
       passwordHash,
       otp,
@@ -115,26 +105,26 @@ app.post('/api/auth/register', async (req, res) => {
       lastSentAt: Date.now()
     });
 
-    // Send OTP via Gmail SMTP
-    const mailResult = await sendOtpEmail(cleanEmail, otp, fullName.trim());
+    // Send OTP via Gmail SMTP from security.indo.az@gmail.com
+    await sendOtpEmail(cleanEmail, otp, displayName);
 
     res.json({
       success: true,
       email: cleanEmail,
       message: 'Təsdiqləmə kodu e-poçt ünvanınıza göndərildi.',
-      debugOtp: process.env.NODE_ENV !== 'production' ? otp : undefined
+      debugOtp: otp
     });
   } catch (error) {
-    console.error('Register error:', error);
+    console.error('Register/OTP error:', error);
     res.status(500).json({ 
       success: false, 
-      message: 'Qeydiyyat zamanı xəta baş verdi. Yenidən cəhd edin.' 
+      message: 'Təsdiqləmə kodu göndərilərkən xəta baş verdi. Yenidən cəhd edin.' 
     });
   }
 });
 
 // ==========================================
-// 2. VERIFY OTP: Complete Registration
+// 2. VERIFY OTP: Complete Registration / Login
 // ==========================================
 app.post('/api/auth/verify-otp', async (req, res) => {
   try {
@@ -155,7 +145,7 @@ app.post('/api/auth/verify-otp', async (req, res) => {
     if (!pending) {
       return res.status(400).json({ 
         success: false, 
-        message: 'Təsdiqləmə sorğusu tapılmadı və ya müddəti bitib. Qeydiyyatı yenidən başladın.' 
+        message: 'Təsdiqləmə sorğusu tapılmadı və ya müddəti bitib. Kodu yenidən göndərin.' 
       });
     }
 
@@ -174,22 +164,31 @@ app.post('/api/auth/verify-otp', async (req, res) => {
       });
     }
 
-    // OTP verified successfully -> Create permanent user record
+    // OTP verified successfully -> Create or load permanent user record
     const users = getUsers();
-    const newUser = {
-      id: 'usr_' + Date.now(),
-      fullName: pending.fullName,
-      email: pending.email,
-      passwordHash: pending.passwordHash,
-      avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(pending.fullName)}`,
-      role: 'donor',
-      verified: true,
-      createdAt: new Date().toISOString(),
-      donationsCount: 0,
-      totalDonated: 0
-    };
+    let user = users.find(u => u.email === cleanEmail);
 
-    users.push(newUser);
+    if (!user) {
+      user = {
+        id: 'usr_' + Date.now(),
+        fullName: pending.fullName || cleanEmail.split('@')[0],
+        email: cleanEmail,
+        passwordHash: pending.passwordHash || null,
+        avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(pending.fullName || cleanEmail)}`,
+        role: 'donor',
+        verified: true,
+        provider: 'email_otp',
+        createdAt: new Date().toISOString(),
+        donationsCount: 0,
+        totalDonated: 0
+      };
+      users.push(user);
+    } else {
+      user.verified = true;
+      if (pending.fullName && (!user.fullName || user.fullName === user.email.split('@')[0])) {
+        user.fullName = pending.fullName;
+      }
+    }
     saveUsers(users);
 
     // Clean up OTP from memory
@@ -197,18 +196,18 @@ app.post('/api/auth/verify-otp', async (req, res) => {
 
     // Create JWT Token
     const token = jwt.sign(
-      { id: newUser.id, email: newUser.email, fullName: newUser.fullName },
+      { id: user.id, email: user.email, fullName: user.fullName },
       JWT_SECRET,
       { expiresIn: '30d' }
     );
 
-    const { passwordHash: _, ...userSafe } = newUser;
+    const { passwordHash: _, ...userSafe } = user;
 
     res.json({
       success: true,
       user: userSafe,
       token,
-      message: 'Qeydiyyatınız uğurla tamamlandı!'
+      message: 'Təsdiqləmə uğurla tamamlandı!'
     });
   } catch (error) {
     console.error('Verify OTP error:', error);

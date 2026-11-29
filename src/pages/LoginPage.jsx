@@ -2,67 +2,86 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Mail, 
-  Lock, 
-  Eye, 
-  EyeOff, 
   ArrowRight, 
-  AlertCircle,
-  Heart
+  AlertCircle
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { GoogleIcon } from '../components/Icons';
 import ParticleAura from '../components/ParticleAura';
-import GoogleAuthModal from '../components/GoogleAuthModal';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { login, loginWithGoogle, loading } = useAuth();
+  const { register, loginWithGoogle, loading } = useAuth();
 
-  const [formData, setFormData] = useState({
-    email: '',
-    password: ''
-  });
-
-  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [showGoogleModal, setShowGoogleModal] = useState(false);
 
+  // 1. Direct Google Sign-In
+  const handleGoogleDirect = () => {
+    setGoogleLoading(true);
+    setError('');
+
+    if (window.google?.accounts?.oauth2 && import.meta.env.VITE_GOOGLE_CLIENT_ID) {
+      const client = window.google.accounts.oauth2.initTokenClient({
+        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+        scope: 'email profile openid',
+        callback: async (res) => {
+          if (res.access_token) {
+            try {
+              const u = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${res.access_token}` }
+              }).then(r => r.json());
+              await loginWithGoogle({
+                email: u.email,
+                fullName: u.name,
+                avatar: u.picture,
+                googleId: u.sub
+              });
+              navigate('/donation');
+            } catch (err) {
+              setError(err.message || 'Google ilə giriş xətası.');
+            } finally {
+              setGoogleLoading(false);
+            }
+          }
+        }
+      });
+      client.requestAccessToken({ prompt: 'select_account' });
+      return;
+    }
+
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '1048598402123-indoaz.apps.googleusercontent.com';
+    const redirectUri = window.location.origin + '/donation';
+    const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=token&scope=email%20profile%20openid&prompt=select_account`;
+    
+    window.location.href = googleAuthUrl;
+  };
+
+  // 2. Standard Email OTP Login
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (!formData.email.trim() || !formData.email.includes('@')) {
-      setError('Düzgün e-poçt ünvanı daxil edin.');
-      return;
-    }
-    if (!formData.password) {
-      setError('Şifrənizi daxil edin.');
+    if (!email.trim() || !email.includes('@')) {
+      setError('Düzgün Gmail / e-poçt ünvanı daxil edin.');
       return;
     }
 
     try {
-      await login({
-        email: formData.email,
-        password: formData.password
+      const res = await register({
+        email: email.trim(),
+        fullName: email.split('@')[0]
       });
-      navigate('/donation');
+
+      navigate('/otp', { 
+        state: { 
+          email: email.trim(),
+          debugOtp: res.debugOtp 
+        } 
+      });
     } catch (err) {
       setError(err.message || 'Giriş zamanı xəta baş verdi.');
-    }
-  };
-
-  const handleGoogleSelectAccount = async (accountData) => {
-    setError('');
-    setGoogleLoading(true);
-    try {
-      await loginWithGoogle(accountData);
-      setShowGoogleModal(false);
-      navigate('/donation');
-    } catch (err) {
-      setError(err.message || 'Google ilə giriş xətası.');
-    } finally {
-      setGoogleLoading(false);
     }
   };
 
@@ -73,15 +92,16 @@ export default function LoginPage() {
       <div className="max-w-md w-full mx-auto px-4 sm:px-6 relative z-10">
         <div className="slide-glass-card rounded-3xl p-8 sm:p-10 border-white/15 shadow-2xl">
           
+          {/* Header */}
           <div className="text-center space-y-1.5 mb-8">
             <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3">
               <img src="/assets/logo.svg" alt="indo.az" className="w-8 h-8 object-contain filter brightness-0 invert" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Xoş gəlmisiniz
+              Daxil Olun
             </h2>
             <p className="text-xs sm:text-sm text-gray-300">
-              Hesabınıza daxil olun
+              Platformaya sürətli və təhlükəsiz giriş
             </p>
           </div>
 
@@ -93,11 +113,11 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* 1. Google One-Click Login */}
+          {/* 1. Google Direct Sign-In */}
           <div className="space-y-2 mb-6">
             <button
               type="button"
-              onClick={() => setShowGoogleModal(true)}
+              onClick={handleGoogleDirect}
               disabled={googleLoading}
               className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all shadow-lg shadow-black/20 cursor-pointer"
             >
@@ -125,47 +145,22 @@ export default function LoginPage() {
             </span>
           </div>
 
-          {/* 2. Standard Login Form */}
+          {/* 2. Simplified Email + OTP Login Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             
             {/* Email */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-gray-200">E-poçt Ünvanı</label>
+              <label className="text-xs font-semibold text-gray-200">Gmail / E-poçt Ünvanı</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
-                  placeholder="example@mail.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="adiniz@gmail.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#5ECDAF] transition-all"
                 />
-              </div>
-            </div>
-
-            {/* Password */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between items-center">
-                <label className="text-xs font-semibold text-gray-200">Şifrə</label>
-              </div>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  placeholder="••••••••"
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="w-full pl-11 pr-11 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#5ECDAF] transition-all"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
               </div>
             </div>
 
@@ -179,11 +174,14 @@ export default function LoginPage() {
                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
               ) : (
                 <>
-                  <span>Daxil ol</span>
+                  <span>Təsdiqləmə Kodu Al (OTP)</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
+            <p className="text-[11px] text-center text-gray-400">
+              Təsdiqləmə kodu <span className="text-[#5ECDAF]">security.indo.az@gmail.com</span> tərəfindən göndəriləcək
+            </p>
           </form>
 
           {/* Footer switch */}
@@ -196,14 +194,6 @@ export default function LoginPage() {
 
         </div>
       </div>
-
-      {/* Interactive Google Sign-In Modal */}
-      <GoogleAuthModal 
-        isOpen={showGoogleModal}
-        onClose={() => setShowGoogleModal(false)}
-        onSelectAccount={handleGoogleSelectAccount}
-        loading={googleLoading}
-      />
     </div>
   );
 }
