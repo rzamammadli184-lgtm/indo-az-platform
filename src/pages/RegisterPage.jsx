@@ -165,7 +165,39 @@ export default function RegisterPage() {
                 </div>
               )}
 
-              {/* Form */}
+              {/* 1. Google One-Click Registration (For users with Google Account) */}
+              <div className="space-y-2 mb-6">
+                <button
+                  type="button"
+                  onClick={() => setShowGoogleModal(true)}
+                  disabled={googleLoading}
+                  className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all shadow-lg shadow-black/20 cursor-pointer"
+                >
+                  {googleLoading ? (
+                    <div className="w-4 h-4 border-2 border-gray-900 border-t-transparent rounded-full animate-spin"></div>
+                  ) : (
+                    <>
+                      <GoogleIcon className="w-5 h-5" />
+                      <span>Google ilə davam et</span>
+                    </>
+                  )}
+                </button>
+                <p className="text-[11px] text-center text-gray-400">
+                  Google hesabı olanlar üçün: Tək kliklə sürətli qeydiyyat (OTP tələb olunmur)
+                </p>
+              </div>
+
+              {/* Divider */}
+              <div className="relative my-6 text-center">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-white/10"></div>
+                </div>
+                <span className="relative px-3 bg-[#0c2b23] text-xs text-gray-400 uppercase tracking-wider">
+                  və ya e-poçt ilə
+                </span>
+              </div>
+
+              {/* 2. Standard Registration (For users without Google) */}
               <form onSubmit={handleSubmit} className="space-y-4">
                 
                 {/* Full Name */}
@@ -192,7 +224,7 @@ export default function RegisterPage() {
                     <input
                       type="email"
                       required
-                      placeholder="example@mail.com"
+                      placeholder="adiniz@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#5ECDAF] transition-all"
@@ -233,39 +265,15 @@ export default function RegisterPage() {
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                   ) : (
                     <>
-                      <span>Qeydiyyatdan keç</span>
+                      <span>Təsdiqləmə Kodu Al (OTP)</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
                 </button>
+                <p className="text-[11px] text-center text-gray-400">
+                  Təsdiqləmə kodu <span className="text-[#5ECDAF]">security.indo.az@gmail.com</span> tərəfindən göndəriləcək
+                </p>
               </form>
-
-              {/* Divider */}
-              <div className="relative my-6 text-center">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-white/10"></div>
-                </div>
-                <span className="relative px-3 bg-[#0c2b23] text-xs text-gray-400 uppercase tracking-wider">
-                  və ya
-                </span>
-              </div>
-
-              {/* Google Sign-In Button */}
-              <button
-                type="button"
-                onClick={() => setShowGoogleModal(true)}
-                disabled={googleLoading}
-                className="w-full py-3.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all hover:border-white/40 cursor-pointer"
-              >
-                {googleLoading ? (
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                ) : (
-                  <>
-                    <GoogleIcon className="w-5 h-5" />
-                    <span>Google ilə daxil ol</span>
-                  </>
-                )}
-              </button>
 
               {/* Footer switch */}
               <div className="mt-8 text-center text-xs text-gray-400">

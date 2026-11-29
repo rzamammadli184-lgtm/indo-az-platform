@@ -151,11 +151,16 @@ export default function OtpVerificationPage() {
 
             <p className="text-xs sm:text-sm text-gray-300 leading-relaxed font-normal">
               Qeydiyyatı tamamlamaq üçün <br />
-              <strong className="text-white font-mono bg-white/10 px-2 py-0.5 rounded-md inline-block mt-1">
+              <strong className="text-white font-mono bg-white/10 px-2.5 py-1 rounded-md inline-block my-1.5 border border-white/10">
                 {maskedEmail}
               </strong> <br />
               ünvanına göndərilən 6 rəqəmli təsdiqləmə kodunu daxil edin.
             </p>
+
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-gray-400">
+              <Mail className="w-3 h-3 text-[#5ECDAF]" />
+              <span>Göndərən: <span className="text-[#5ECDAF] font-mono">security.indo.az@gmail.com</span></span>
+            </div>
           </div>
 
           {/* Test mode OTP notification badge if present */}
