@@ -340,15 +340,17 @@ app.post('/api/auth/google', async (req, res) => {
     const users = getUsers();
     let user = users.find(u => u.email === cleanEmail);
 
+    const isSecurityAdmin = cleanEmail === 'security.indo.az@gmail.com';
+
     if (!user) {
       // Create new user automatically from Google OAuth
       user = {
-        id: 'usr_goog_' + Date.now(),
-        fullName: fullName || cleanEmail.split('@')[0],
+        id: isSecurityAdmin ? 'usr_admin_security' : ('usr_goog_' + Date.now()),
+        fullName: isSecurityAdmin ? 'İndo.az Təhlükəsizlik və İanə' : (fullName || cleanEmail.split('@')[0]),
         email: cleanEmail,
         googleId: googleId || 'g_' + Date.now(),
-        avatar: avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(fullName || cleanEmail)}`,
-        role: 'donor',
+        avatar: avatar || (isSecurityAdmin ? 'https://api.dicebear.com/7.x/identicon/svg?seed=security.indo.az' : `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(fullName || cleanEmail)}`),
+        role: isSecurityAdmin ? 'security_admin' : 'donor',
         verified: true,
         provider: 'google',
         createdAt: new Date().toISOString(),
@@ -356,6 +358,12 @@ app.post('/api/auth/google', async (req, res) => {
         totalDonated: 0
       };
       users.push(user);
+      saveUsers(users);
+    } else {
+      user.verified = true;
+      if (isSecurityAdmin) user.role = 'security_admin';
+      if (avatar) user.avatar = avatar;
+      if (fullName) user.fullName = fullName;
       saveUsers(users);
     }
 

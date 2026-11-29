@@ -16,6 +16,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { GoogleIcon } from '../components/Icons';
 import ParticleAura from '../components/ParticleAura';
+import GoogleAuthModal from '../components/GoogleAuthModal';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -31,6 +32,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [showGoogleModal, setShowGoogleModal] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -69,14 +71,12 @@ export default function RegisterPage() {
     }
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSelectAccount = async (accountData) => {
     setError('');
     setGoogleLoading(true);
     try {
-      await loginWithGoogle({
-        fullName: 'Google İstifadəçisi',
-        email: 'donor.google@gmail.com'
-      });
+      await loginWithGoogle(accountData);
+      setShowGoogleModal(false);
       navigate('/donation');
     } catch (err) {
       setError(err.message || 'Google ilə giriş xətası.');
@@ -253,7 +253,7 @@ export default function RegisterPage() {
               {/* Google Sign-In Button */}
               <button
                 type="button"
-                onClick={handleGoogleSignIn}
+                onClick={() => setShowGoogleModal(true)}
                 disabled={googleLoading}
                 className="w-full py-3.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all hover:border-white/40 cursor-pointer"
               >
@@ -280,6 +280,14 @@ export default function RegisterPage() {
 
         </div>
       </div>
+
+      {/* Interactive Google Sign-In Modal */}
+      <GoogleAuthModal 
+        isOpen={showGoogleModal}
+        onClose={() => setShowGoogleModal(false)}
+        onSelectAccount={handleGoogleSelectAccount}
+        loading={googleLoading}
+      />
     </div>
   );
 }

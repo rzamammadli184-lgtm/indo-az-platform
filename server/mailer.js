@@ -5,8 +5,8 @@ dotenv.config();
 
 // Create transporter
 const createTransporter = () => {
-  const user = process.env.GMAIL_USER;
-  const pass = process.env.GMAIL_APP_PASSWORD;
+  const user = process.env.GMAIL_USER ? process.env.GMAIL_USER.trim() : null;
+  const pass = (process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_PASS || '').trim();
 
   if (!user || !pass) {
     console.log('⚠️ [MAILER] GMAIL_USER və ya GMAIL_APP_PASSWORD .env faylında təyin edilməyib.');
@@ -23,6 +23,9 @@ const createTransporter = () => {
       user,
       pass,
     },
+    tls: {
+      rejectUnauthorized: false
+    }
   });
 };
 
