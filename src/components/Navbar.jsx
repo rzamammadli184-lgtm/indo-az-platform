@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, Link, useLocation } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { 
   Phone, 
   Mail, 
@@ -8,15 +8,22 @@ import {
   X, 
   Heart, 
   Users, 
-  ChevronRight
+  ChevronRight,
+  LogOut,
+  User,
+  ShieldCheck
 } from 'lucide-react';
 import { siteConfig } from '../data/siteData';
 import { InstagramIcon } from './Icons';
+import { useAuth } from '../context/AuthContext';
 
-export default function Navbar({ onOpenDonate, onOpenVolunteer }) {
+export default function Navbar({ onOpenVolunteer }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const location = useLocation();
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -41,9 +48,13 @@ export default function Navbar({ onOpenDonate, onOpenVolunteer }) {
     { label: 'Əlaqə', path: '/elaqe' },
   ];
 
+  const handleDonateClick = () => {
+    navigate('/donation');
+  };
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
-      {/* 1. Top Utility Bar (Desktop only, subtle deep emerald) */}
+      {/* 1. Top Utility Bar */}
       <div className={`bg-[#051813] text-white/80 text-xs py-2 px-4 transition-all duration-300 hidden md:block border-b border-white/10 ${isScrolled ? 'h-0 py-0 opacity-0 overflow-hidden' : 'opacity-100'}`}>
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <div className="flex items-center gap-6">
@@ -124,7 +135,7 @@ export default function Navbar({ onOpenDonate, onOpenVolunteer }) {
                   key={item.label}
                   to={item.path}
                   end={item.path === '/'}
-                  className={({ isActive }) => `px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold transition-all duration-200 ${
+                  className={({ isActive }) => `px-3 py-2 rounded-xl text-xs xl:text-sm font-semibold transition-all duration-200 ${
                     isActive 
                       ? 'bg-[#5ECDAF]/20 text-[#5ECDAF] border border-[#5ECDAF]/30 shadow-sm' 
                       : 'text-gray-200 hover:text-white hover:bg-white/5'
@@ -136,18 +147,74 @@ export default function Navbar({ onOpenDonate, onOpenVolunteer }) {
             })}
           </div>
 
-          {/* Action CTAs */}
+          {/* Action CTAs & Auth State */}
           <div className="hidden sm:flex items-center gap-2.5 xl:gap-3 shrink-0">
-            <button
-              onClick={onOpenVolunteer}
-              className="px-4 py-2.5 rounded-xl text-xs xl:text-sm font-semibold text-white bg-white/5 hover:bg-white/10 transition-colors flex items-center gap-1.5 border border-white/15 shrink-0"
-            >
-              <Users className="w-4 h-4 text-[#5ECDAF]" />
-              <span>Könüllü Ol</span>
-            </button>
+            
+            {/* If Authenticated: User Avatar & Logout */}
+            {isAuthenticated ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 transition-all text-left"
+                >
+                  <img
+                    src={user.avatar || '/assets/person-1.jpg'}
+                    alt={user.fullName}
+                    className="w-7 h-7 rounded-full border border-[#5ECDAF] object-cover"
+                  />
+                  <span className="text-xs font-bold text-white max-w-[100px] truncate">
+                    {user.fullName}
+                  </span>
+                </button>
 
+                {/* User Dropdown */}
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 slide-glass-card rounded-2xl p-2 border-white/15 shadow-xl space-y-1 animate-in fade-in duration-150 z-50">
+                    <div className="px-3 py-2 text-[11px] text-gray-400 border-b border-white/10">
+                      {user.email}
+                    </div>
+                    <Link
+                      to="/donation"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-white hover:bg-white/10 flex items-center gap-2"
+                    >
+                      <Heart className="w-3.5 h-3.5 text-[#5ECDAF]" />
+                      <span>İanə Et</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => { setUserMenuOpen(false); logout(); }}
+                      className="w-full px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/10 flex items-center gap-2 text-left"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Çıxış et</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* If Not Authenticated: Sign Up / Sign In Links */
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/login"
+                  className="px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold text-gray-300 hover:text-white hover:bg-white/5 transition-colors"
+                >
+                  Daxil ol
+                </Link>
+
+                <Link
+                  to="/register"
+                  className="px-3.5 py-2 rounded-xl text-xs xl:text-sm font-semibold text-white bg-white/5 hover:bg-white/10 border border-white/15 transition-colors"
+                >
+                  Qeydiyyat
+                </Link>
+              </div>
+            )}
+
+            {/* Donate CTA button */}
             <button
-              onClick={onOpenDonate}
+              onClick={handleDonateClick}
               className="px-5 py-2.5 rounded-xl text-xs xl:text-sm font-bold text-white bg-[#E88560] hover:bg-[#d87652] transition-all duration-200 shadow-md shadow-[#E88560]/30 hover:shadow-lg hover:scale-105 flex items-center gap-2 shrink-0 group cursor-pointer"
             >
               <Heart className="w-4 h-4 fill-white group-hover:scale-110 transition-transform" />
@@ -158,7 +225,7 @@ export default function Navbar({ onOpenDonate, onOpenVolunteer }) {
           {/* Mobile Menu Button */}
           <div className="lg:hidden flex items-center gap-2">
             <button
-              onClick={onOpenDonate}
+              onClick={handleDonateClick}
               className="sm:hidden px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-[#E88560] shadow-sm flex items-center gap-1"
             >
               <Heart className="w-3.5 h-3.5 fill-white" />
@@ -219,16 +286,49 @@ export default function Navbar({ onOpenDonate, onOpenVolunteer }) {
               })}
             </div>
 
-            <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2">
+            {/* Mobile Auth & Actions */}
+            <div className="pt-3 border-t border-white/10 space-y-2">
+              {isAuthenticated ? (
+                <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src={user.avatar || '/assets/person-1.jpg'}
+                      alt={user.fullName}
+                      className="w-8 h-8 rounded-full border border-[#5ECDAF] object-cover"
+                    />
+                    <div className="text-xs">
+                      <div className="font-bold text-white">{user.fullName}</div>
+                      <div className="text-[10px] text-gray-400">{user.email}</div>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => { setMobileMenuOpen(false); logout(); }}
+                    className="text-xs text-rose-300 font-semibold px-2 py-1 rounded-lg bg-rose-500/10"
+                  >
+                    Çıxış
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-2.5 rounded-xl text-xs font-semibold text-center text-white bg-white/5 border border-white/15"
+                  >
+                    Daxil ol
+                  </Link>
+                  <Link
+                    to="/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-2.5 rounded-xl text-xs font-semibold text-center text-[#08221B] bg-[#5ECDAF] font-bold"
+                  >
+                    Qeydiyyat
+                  </Link>
+                </div>
+              )}
+
               <button
-                onClick={() => { setMobileMenuOpen(false); onOpenVolunteer(); }}
-                className="w-full py-3 px-3 rounded-xl text-xs font-semibold text-white bg-white/10 border border-white/15 flex items-center justify-center gap-1.5"
-              >
-                <Users className="w-4 h-4 text-[#5ECDAF]" />
-                <span>Könüllü Ol</span>
-              </button>
-              <button
-                onClick={() => { setMobileMenuOpen(false); onOpenDonate(); }}
+                onClick={() => { setMobileMenuOpen(false); handleDonateClick(); }}
                 className="w-full py-3 px-3 rounded-xl text-xs font-bold text-white bg-[#E88560] flex items-center justify-center gap-1.5 shadow-md shadow-[#E88560]/30"
               >
                 <Heart className="w-4 h-4 fill-white" />
