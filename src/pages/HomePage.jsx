@@ -44,12 +44,12 @@ export default function HomePage({
       />
 
       {/* 5. Active Campaigns Preview (Strictly NO money scale / progress bars) */}
-      <div className="relative">
+      <div className="relative bg-[#F4F7F5] pb-16">
         <CampaignsGrid 
           onSelectCampaign={(camp) => onOpenDonate(camp)}
         />
         {/* Call to View All Campaigns */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 mb-16 text-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 text-center">
           <Link
             to="/kampaniyalar"
             className="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-[#0B251F] text-white hover:bg-[#123830] border border-white/10 text-sm font-bold transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"

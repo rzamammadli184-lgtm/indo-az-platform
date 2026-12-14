@@ -1,6 +1,16 @@
 <!DOCTYPE html>
-<html lang="az" class="scroll-smooth">
+<html lang="az" class="scroll-smooth dark">
   <head>
+    <script>
+      (function() {
+        try {
+          var p = new URLSearchParams(window.location.search).get('theme');
+          var t = (p === 'light' || p === 'dark') ? p : (localStorage.getItem('indo_theme') || 'dark');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+          else document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/logo-icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

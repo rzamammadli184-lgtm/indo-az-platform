@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
@@ -73,10 +74,11 @@ export default function App() {
   };
 
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <div className="min-h-screen flex flex-col bg-[#071E18] text-gray-800 selection:bg-[#E88560] selection:text-white">
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <div className="min-h-screen flex flex-col bg-[#F4F8F6] dark:bg-[#071E18] text-[#0D2B24] dark:text-white transition-colors duration-300 selection:bg-[#E88560] selection:text-white">
           
           {/* Navigation Bar */}
           <Navbar 
@@ -194,5 +196,6 @@ export default function App() {
         </div>
       </BrowserRouter>
     </AuthProvider>
+  </ThemeProvider>
   );
 }

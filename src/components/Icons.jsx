@@ -26,8 +26,8 @@ export function IconBadge({
     coral: "bg-indo-coral/15 border-indo-coral/25 text-indo-coralDark",
     mint: "bg-indo-mint/20 border-indo-mint/30 text-indo-dark",
     neutral: "bg-gray-100/80 border-gray-200/70 text-gray-700",
-    white: "bg-white/15 border-white/25 text-white backdrop-blur-md",
-    glassEmerald: "bg-[#18483D]/90 border-[#5ECDAF]/30 text-[#5ECDAF] shadow-sm backdrop-blur-md",
+    white: "bg-emerald-900/10 border-emerald-800/15 text-indo-green dark:bg-white/15 dark:border-white/25 dark:text-white backdrop-blur-md",
+    glassEmerald: "bg-emerald-900/10 border-emerald-800/15 text-indo-green dark:bg-[#18483D]/90 dark:border-[#5ECDAF]/30 dark:text-[#5ECDAF] shadow-sm backdrop-blur-md",
   };
 
   return (

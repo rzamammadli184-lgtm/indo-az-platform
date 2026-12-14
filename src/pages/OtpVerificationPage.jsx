@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { 
   ShieldCheck, 
-  Mail, 
   ArrowRight, 
   RotateCw, 
+  Mail, 
   CheckCircle2, 
   AlertCircle,
   KeyRound
@@ -18,7 +18,6 @@ export default function OtpVerificationPage() {
   const { verify, resend, loading } = useAuth();
 
   const email = location.state?.email || '';
-  const debugOtp = location.state?.debugOtp || '';
 
   const [otpValues, setOtpValues] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
@@ -54,7 +53,6 @@ export default function OtpVerificationPage() {
 
   // Handle single digit input
   const handleDigitChange = (index, value) => {
-    // Only accept numeric digit
     const char = value.slice(-1);
     if (char && !/^\d+$/.test(char)) return;
 
@@ -63,12 +61,10 @@ export default function OtpVerificationPage() {
     setOtpValues(newValues);
     setError('');
 
-    // Auto-focus next input
     if (char && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
 
-    // Auto submit if all 6 digits entered
     if (char && index === 5 && newValues.every(v => v !== '')) {
       handleCompleteVerify(newValues.join(''));
     }
@@ -133,57 +129,49 @@ export default function OtpVerificationPage() {
     }
   };
 
-  // Mask email for display: g****a@gmail.com
   const maskedEmail = email.replace(/(.{2})(.*)(@.*)/, (_, a, b, c) => `${a}${'*'.repeat(Math.max(3, b.length))}${c}`);
 
   return (
-    <div className="pt-28 pb-20 bg-[#071E18] text-white min-h-screen flex items-center justify-center relative overflow-hidden">
+    <div className="pt-28 pb-20 bg-[#F4F8F6] dark:bg-[#071E18] text-[#0D2B24] dark:text-white min-h-screen flex items-center justify-center relative overflow-hidden transition-colors duration-300">
       <ParticleAura />
 
       <div className="max-w-md w-full mx-auto px-4 sm:px-6 relative z-10">
-        <div className="slide-glass-card rounded-3xl p-8 sm:p-10 border-white/15 shadow-2xl space-y-6">
+        <div className="slide-glass-card rounded-3xl p-8 sm:p-10 shadow-2xl space-y-6">
           
           {/* Header Icon & Title */}
           <div className="text-center space-y-3">
-            <div className="w-16 h-16 rounded-2xl bg-[#5ECDAF]/15 border border-[#5ECDAF]/30 flex items-center justify-center text-[#5ECDAF] mx-auto shadow-lg">
+            <div className="w-16 h-16 rounded-2xl bg-[#007052]/10 dark:bg-[#5ECDAF]/15 border border-[#007052]/20 dark:border-[#5ECDAF]/30 flex items-center justify-center text-[#007052] dark:text-[#5ECDAF] mx-auto shadow-lg">
               <KeyRound className="w-8 h-8 stroke-[2.2]" />
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D2B24] dark:text-white tracking-tight">
               Kodu Daxil Edin
             </h2>
 
-            <p className="text-xs sm:text-sm text-gray-300 leading-relaxed font-normal">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-gray-300 leading-relaxed font-normal">
               Qeydiyyatı tamamlamaq üçün <br />
-              <strong className="text-white font-mono bg-white/10 px-2.5 py-1 rounded-md inline-block my-1.5 border border-white/10">
+              <strong className="text-[#0D2B24] dark:text-white font-mono bg-emerald-950/5 dark:bg-white/10 px-2.5 py-1 rounded-md inline-block my-1.5 border border-emerald-950/10 dark:border-white/10">
                 {maskedEmail}
               </strong> <br />
               ünvanına göndərilən 6 rəqəmli təsdiqləmə kodunu daxil edin.
             </p>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-gray-400">
-              <Mail className="w-3 h-3 text-[#5ECDAF]" />
-              <span>Göndərən: <span className="text-[#5ECDAF] font-mono">security.indo.az@gmail.com</span></span>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/5 dark:bg-white/5 border border-emerald-950/10 dark:border-white/10 text-[11px] text-slate-600 dark:text-gray-400">
+              <Mail className="w-3 h-3 text-[#007052] dark:text-[#5ECDAF]" />
+              <span>Göndərən: <span className="text-[#007052] dark:text-[#5ECDAF] font-mono font-semibold">security.indo.az@gmail.com</span></span>
             </div>
           </div>
 
-          {/* Test mode OTP notification badge if present */}
-          {debugOtp && (
-            <div className="p-3 rounded-xl bg-[#5ECDAF]/10 border border-[#5ECDAF]/30 text-center text-xs text-[#5ECDAF] font-mono">
-              💡 Test OTP Kodu: <strong>{debugOtp}</strong>
-            </div>
-          )}
-
           {/* Alerts */}
           {error && (
-            <div className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs sm:text-sm flex items-center gap-2 animate-in fade-in">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+            <div className="p-3.5 rounded-xl bg-rose-500/10 dark:bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs sm:text-sm flex items-center gap-2 animate-in fade-in">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500 dark:text-rose-400" />
               <span>{error}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="p-3.5 rounded-xl bg-[#5ECDAF]/15 border border-[#5ECDAF]/30 text-[#5ECDAF] text-xs sm:text-sm flex items-center gap-2 animate-in fade-in">
+            <div className="p-3.5 rounded-xl bg-[#007052]/10 dark:bg-[#5ECDAF]/15 border border-[#007052]/25 dark:border-[#5ECDAF]/30 text-[#007052] dark:text-[#5ECDAF] text-xs sm:text-sm flex items-center gap-2 animate-in fade-in">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{successMsg}</span>
             </div>
@@ -202,10 +190,10 @@ export default function OtpVerificationPage() {
                   value={digit}
                   onChange={(e) => handleDigitChange(idx, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(idx, e)}
-                  className={`w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl sm:text-3xl font-black font-mono rounded-2xl bg-white/5 border transition-all duration-200 focus:outline-none ${
+                  className={`w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl sm:text-3xl font-black font-mono rounded-2xl border transition-all duration-200 focus:outline-none ${
                     digit 
-                      ? 'border-[#5ECDAF] text-[#5ECDAF] bg-[#5ECDAF]/10 shadow-md shadow-[#5ECDAF]/20' 
-                      : 'border-white/20 text-white focus:border-[#5ECDAF] focus:bg-white/10'
+                      ? 'border-[#007052] dark:border-[#5ECDAF] text-[#007052] dark:text-[#5ECDAF] bg-[#007052]/10 dark:bg-[#5ECDAF]/10 shadow-md shadow-[#007052]/10 dark:shadow-[#5ECDAF]/20' 
+                      : 'bg-white dark:bg-white/5 border-emerald-950/20 dark:border-white/20 text-[#0D2B24] dark:text-white focus:border-[#007052] dark:focus:border-[#5ECDAF] focus:bg-emerald-50/30 dark:focus:bg-white/10'
                   }`}
                 />
               ))}
@@ -231,10 +219,10 @@ export default function OtpVerificationPage() {
 
           {/* Resend Timer & Action */}
           <div className="pt-2 text-center space-y-2">
-            <div className="text-xs text-gray-400">
+            <div className="text-xs text-slate-500 dark:text-gray-400">
               Kod gəlmədi?{' '}
               {resendCooldown > 0 ? (
-                <span className="text-[#5ECDAF] font-mono font-semibold">
+                <span className="text-[#007052] dark:text-[#5ECDAF] font-mono font-semibold">
                   00:{resendCooldown < 10 ? `0${resendCooldown}` : resendCooldown} sonra yenidən göndərə bilərsiniz
                 </span>
               ) : (
@@ -242,7 +230,7 @@ export default function OtpVerificationPage() {
                   type="button"
                   onClick={handleResendOtp}
                   disabled={resending}
-                  className="text-[#5ECDAF] hover:underline font-bold inline-flex items-center gap-1"
+                  className="text-[#007052] dark:text-[#5ECDAF] hover:underline font-bold inline-flex items-center gap-1"
                 >
                   <RotateCw className={`w-3 h-3 ${resending ? 'animate-spin' : ''}`} />
                   <span>Kodu yenidən göndər</span>
@@ -251,7 +239,7 @@ export default function OtpVerificationPage() {
             </div>
 
             <div className="pt-2">
-              <Link to="/register" className="text-xs text-gray-400 hover:text-white transition-colors">
+              <Link to="/register" className="text-xs text-slate-500 dark:text-gray-400 hover:text-[#0D2B24] dark:hover:text-white transition-colors">
                 ← E-poçt ünvanını dəyişdir
               </Link>
             </div>

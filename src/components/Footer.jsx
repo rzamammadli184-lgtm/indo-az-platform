@@ -3,10 +3,7 @@ import { Link } from 'react-router-dom';
 import { 
   Phone, 
   Mail, 
-  MapPin, 
-  Heart, 
   ArrowRight, 
-  ShieldCheck, 
   ExternalLink,
   CheckCircle2
 } from 'lucide-react';
@@ -27,28 +24,28 @@ export default function Footer({ onOpenDonate, onOpenVolunteer, onOpenRules }) {
   };
 
   return (
-    <footer className="bg-[#04140F] text-white border-t border-white/10 pt-16 pb-12">
+    <footer className="bg-[#E6F1EC] dark:bg-[#04140F] text-[#0D2B24] dark:text-white border-t border-emerald-950/10 dark:border-white/10 pt-16 pb-12 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Top 4 Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
+        {/* Top 5 Columns */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-emerald-950/10 dark:border-white/10">
           
           {/* Col 1: Brand Info (Span 2) */}
           <div className="lg:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center gap-2 group inline-block">
-              <div className="w-9 h-9 p-1 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
-                <img src="/assets/logo.svg" alt="indo.az" className="h-7 object-contain filter brightness-0 invert" />
+            <Link to="/" className="flex items-center gap-2 group inline-flex">
+              <div className="w-9 h-9 p-1 rounded-xl bg-white/80 dark:bg-white/5 border border-emerald-950/10 dark:border-white/10 flex items-center justify-center shadow-sm">
+                <img src="/assets/logo.svg" alt="indo.az" className="h-7 object-contain dark:filter dark:brightness-0 dark:invert" />
               </div>
-              <span className="text-xl font-bold tracking-tight text-white group-hover:text-[#5ECDAF] transition-colors">
+              <span className="text-xl font-bold tracking-tight text-[#0D2B24] dark:text-white group-hover:text-[#007052] dark:group-hover:text-[#5ECDAF] transition-colors">
                 indo.az
               </span>
             </Link>
 
-            <p className="text-xs text-gray-400 leading-relaxed max-w-sm">
+            <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed max-w-sm">
               {siteConfig.legalName}
             </p>
 
-            <p className="text-xs text-gray-300 leading-relaxed max-w-sm">
+            <p className="text-xs text-slate-700 dark:text-gray-300 leading-relaxed max-w-sm">
               Ehtiyacı olan insanlara dəstək olmaq, tələbələrin təhsil xərclərini qarşılamaq və şəhid/qazi ailələrinin yanında olmaq üçün çalışan şəffaf ictimai birlik.
             </p>
 
@@ -58,7 +55,7 @@ export default function Footer({ onOpenDonate, onOpenVolunteer, onOpenRules }) {
                 href={siteConfig.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-[#E88560] border border-white/10 flex items-center justify-center text-white transition-all shadow-sm"
+                className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 hover:bg-[#E88560] dark:hover:bg-[#E88560] border border-emerald-950/10 dark:border-white/10 flex items-center justify-center text-[#0D2B24] hover:text-white dark:text-white transition-all shadow-sm"
                 title="Rəsmi Instagram Hesabımız"
               >
                 <InstagramIcon className="w-4 h-4" />
@@ -68,7 +65,7 @@ export default function Footer({ onOpenDonate, onOpenVolunteer, onOpenRules }) {
                 href={`https://wa.me/${siteConfig.phones[0].replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noreferrer"
-                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-[#5ECDAF] hover:text-[#08221B] border border-white/10 flex items-center justify-center text-white transition-all shadow-sm"
+                className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 hover:bg-[#007052] dark:hover:bg-[#5ECDAF] hover:text-white dark:hover:text-[#08221B] border border-emerald-950/10 dark:border-white/10 flex items-center justify-center text-[#0D2B24] dark:text-white transition-all shadow-sm"
                 title="WhatsApp Dəstək Xətti"
               >
                 <Phone className="w-4 h-4" />
@@ -76,7 +73,7 @@ export default function Footer({ onOpenDonate, onOpenVolunteer, onOpenRules }) {
 
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 flex items-center justify-center text-white transition-all shadow-sm"
+                className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 hover:bg-emerald-900/10 dark:hover:bg-white/20 border border-emerald-950/10 dark:border-white/10 flex items-center justify-center text-[#0D2B24] dark:text-white transition-all shadow-sm"
                 title="Elektron Poçt"
               >
                 <Mail className="w-4 h-4" />
@@ -86,16 +83,16 @@ export default function Footer({ onOpenDonate, onOpenVolunteer, onOpenRules }) {
 
           {/* Col 2: Tez Keçidlər */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider text-gray-300">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#0D2B24] dark:text-gray-300">
               Təşkilat
             </h4>
-            <ul className="space-y-2.5 text-xs text-gray-400">
-              <li><Link to="/haqqimizda" className="hover:text-white transition-colors">Haqqımızda</Link></li>
-              <li><Link to="/komandamiz" className="hover:text-white transition-colors">Komandamız</Link></li>
-              <li><Link to="/hesabatlar" className="hover:text-white transition-colors">Şəffaflıq və Hesabatlar</Link></li>
-              <li><Link to="/kampaniyalar" className="hover:text-white transition-colors">Aktiv Layihələr</Link></li>
+            <ul className="space-y-2.5 text-xs text-slate-600 dark:text-gray-400">
+              <li><Link to="/haqqimizda" className="hover:text-[#007052] dark:hover:text-white transition-colors">Haqqımızda</Link></li>
+              <li><Link to="/komandamiz" className="hover:text-[#007052] dark:hover:text-white transition-colors">Komandamız</Link></li>
+              <li><Link to="/hesabatlar" className="hover:text-[#007052] dark:hover:text-white transition-colors">Şəffaflıq və Hesabatlar</Link></li>
+              <li><Link to="/kampaniyalar" className="hover:text-[#007052] dark:hover:text-white transition-colors">Aktiv Layihələr</Link></li>
               <li>
-                <button onClick={onOpenVolunteer} className="hover:text-white transition-colors text-left">
+                <button onClick={onOpenVolunteer} className="hover:text-[#007052] dark:hover:text-white transition-colors text-left">
                   Könüllü Ol
                 </button>
               </li>
@@ -104,30 +101,30 @@ export default function Footer({ onOpenDonate, onOpenVolunteer, onOpenRules }) {
 
           {/* Col 3: Media və Sosial (Bloq -> Instagram) */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider text-gray-300">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#0D2B24] dark:text-gray-300">
               Media & Əlaqə
             </h4>
-            <ul className="space-y-2.5 text-xs text-gray-400">
+            <ul className="space-y-2.5 text-xs text-slate-600 dark:text-gray-400">
               <li>
                 <a 
                   href={siteConfig.instagramUrl} 
                   target="_blank" 
                   rel="noreferrer" 
-                  className="text-[#E88560] hover:underline font-semibold flex items-center gap-1"
+                  className="text-[#DF7A58] dark:text-[#E88560] hover:underline font-semibold flex items-center gap-1"
                 >
                   <span>Bloq (Instagram)</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </li>
-              <li><Link to="/elaqe" className="hover:text-white transition-colors">Bizimlə Əlaqə</Link></li>
-              <li><Link to="/elaqe" className="hover:text-white transition-colors">Tez-tez Verilən Suallar</Link></li>
+              <li><Link to="/elaqe" className="hover:text-[#007052] dark:hover:text-white transition-colors">Bizimlə Əlaqə</Link></li>
+              <li><Link to="/elaqe" className="hover:text-[#007052] dark:hover:text-white transition-colors">Tez-tez Verilən Suallar</Link></li>
               <li>
-                <button onClick={onOpenDonate} className="hover:text-white transition-colors text-left">
+                <button onClick={onOpenDonate} className="hover:text-[#007052] dark:hover:text-white transition-colors text-left">
                   İanə Kateqoriyaları
                 </button>
               </li>
               <li>
-                <button onClick={onOpenRules} className="hover:text-white transition-colors text-left">
+                <button onClick={onOpenRules} className="hover:text-[#007052] dark:hover:text-white transition-colors text-left">
                   Məxfilik və Qaydalar
                 </button>
               </li>
@@ -136,10 +133,10 @@ export default function Footer({ onOpenDonate, onOpenVolunteer, onOpenRules }) {
 
           {/* Col 4: Newsletter */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider text-gray-300">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#0D2B24] dark:text-gray-300">
               Xəbərdar Olun
             </h4>
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-gray-400 leading-relaxed">
               Yeni xeyriyyə kampaniyaları və aylıq hesabatlarımızdan ilk xəbərdar olmaq üçün abunə olun.
             </p>
 
@@ -151,7 +148,7 @@ export default function Footer({ onOpenDonate, onOpenVolunteer, onOpenRules }) {
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="Elektron poçtunuz"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-[#5ECDAF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-white/10 border border-emerald-950/15 dark:border-white/20 text-xs text-[#0D2B24] dark:text-white placeholder-slate-400 dark:placeholder-gray-400 focus:outline-none focus:border-[#007052] dark:focus:border-[#5ECDAF]"
                 />
                 <button
                   type="submit"
@@ -162,7 +159,7 @@ export default function Footer({ onOpenDonate, onOpenVolunteer, onOpenRules }) {
               </div>
 
               {subscribed && (
-                <div className="text-[11px] text-[#5ECDAF] flex items-center gap-1">
+                <div className="text-[11px] text-[#007052] dark:text-[#5ECDAF] flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Uğurla abunə oldunuz!</span>
                 </div>
@@ -173,23 +170,23 @@ export default function Footer({ onOpenDonate, onOpenVolunteer, onOpenRules }) {
         </div>
 
         {/* Bottom Bar: Legal & Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600 dark:text-gray-400">
           <div>
-            © 2026 <span className="font-semibold text-white">indo.az</span> • Bütün hüquqlar qorunur. VÖEN: {siteConfig.voen}
+            © 2026 <span className="font-semibold text-[#0D2B24] dark:text-white">indo.az</span> • Bütün hüquqlar qorunur. VÖEN: {siteConfig.voen}
           </div>
 
           <div className="flex items-center gap-6">
-            <button onClick={onOpenRules} className="hover:text-white transition-colors">
+            <button onClick={onOpenRules} className="hover:text-[#0D2B24] dark:hover:text-white transition-colors">
               Məxfilik Siyasəti
             </button>
-            <button onClick={onOpenRules} className="hover:text-white transition-colors">
+            <button onClick={onOpenRules} className="hover:text-[#0D2B24] dark:hover:text-white transition-colors">
               İstifadə Şərtləri
             </button>
             <a 
               href={siteConfig.instagramUrl} 
               target="_blank" 
               rel="noreferrer" 
-              className="text-[#E88560] hover:underline font-semibold"
+              className="text-[#DF7A58] dark:text-[#E88560] hover:underline font-semibold"
             >
               Instagram @indo.aze
             </a>

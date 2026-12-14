@@ -36,13 +36,13 @@ export default function PartnersMarquee() {
   const marqueeItems = [...partnerLogos, ...partnerLogos];
 
   return (
-    <section className="py-16 bg-[#041510] text-white border-t border-b border-white/5 overflow-hidden relative">
+    <section className="py-16 bg-[#F4F8F6] dark:bg-[#041510] text-[#0D2B24] dark:text-white border-t border-b border-emerald-950/10 dark:border-white/5 overflow-hidden relative transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-center sm:text-left">
-        <div className="flex items-center justify-center sm:justify-start gap-2.5 text-[#5ECDAF] text-xs font-bold uppercase tracking-wider">
+        <div className="flex items-center justify-center sm:justify-start gap-2.5 text-[#007052] dark:text-[#5ECDAF] text-xs font-bold uppercase tracking-wider">
           <Handshake className="w-4 h-4" />
           <span>Rəsmi Əməkdaşlıq Edilən Tərəfdaş Şirkətlər</span>
         </div>
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-slate-600 dark:text-gray-400">
           indo.az ilə birgə sosial məsuliyyət və xeyriyyə layihələri həyata keçirən qurumlar
         </p>
       </div>
@@ -50,19 +50,19 @@ export default function PartnersMarquee() {
       {/* Infinite Scrolling Logo Carousel */}
       <div className="relative w-full overflow-hidden mask-gradient-x">
         {/* Subtle blur gradients on left/right for smooth fade */}
-        <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-[#041510] to-transparent z-10 pointer-events-none"></div>
-        <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-[#041510] to-transparent z-10 pointer-events-none"></div>
+        <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-[#F4F8F6] dark:from-[#041510] to-transparent z-10 pointer-events-none"></div>
+        <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-[#F4F8F6] dark:from-[#041510] to-transparent z-10 pointer-events-none"></div>
 
         <div className="animate-marquee flex items-center gap-6 sm:gap-8 py-3">
           {marqueeItems.map((logo, idx) => (
             <div
               key={`${logo.id}-${idx}`}
-              className="w-36 h-20 sm:w-44 sm:h-24 px-4 py-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-[#5ECDAF]/40 backdrop-blur-md transition-all duration-300 flex items-center justify-center shrink-0 group shadow-sm hover:scale-105"
+              className="w-36 h-20 sm:w-44 sm:h-24 px-4 py-2.5 rounded-2xl bg-white dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.09] border border-emerald-950/10 dark:border-white/10 hover:border-[#007052]/40 dark:hover:border-[#5ECDAF]/40 backdrop-blur-md transition-all duration-300 flex items-center justify-center shrink-0 group shadow-sm hover:scale-105"
             >
               <img
                 src={logo.src}
                 alt={logo.alt}
-                className="max-h-12 max-w-[120px] sm:max-h-14 sm:max-w-[140px] w-auto h-auto object-contain filter brightness-95 contrast-105 group-hover:brightness-110 transition-all"
+                className="max-h-12 max-w-[120px] sm:max-h-14 sm:max-w-[140px] w-auto h-auto object-contain filter brightness-95 contrast-105 group-hover:brightness-105 dark:group-hover:brightness-110 transition-all"
                 loading="lazy"
               />
             </div>

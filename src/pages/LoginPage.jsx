@@ -11,7 +11,7 @@ import ParticleAura from '../components/ParticleAura';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { register, loginWithGoogle, loading } = useAuth();
+  const { register, startGoogleOAuth, loading } = useAuth();
 
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
@@ -21,41 +21,16 @@ export default function LoginPage() {
   const handleGoogleDirect = () => {
     setGoogleLoading(true);
     setError('');
-
-    if (window.google?.accounts?.oauth2 && import.meta.env.VITE_GOOGLE_CLIENT_ID) {
-      const client = window.google.accounts.oauth2.initTokenClient({
-        client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
-        scope: 'email profile openid',
-        callback: async (res) => {
-          if (res.access_token) {
-            try {
-              const u = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                headers: { Authorization: `Bearer ${res.access_token}` }
-              }).then(r => r.json());
-              await loginWithGoogle({
-                email: u.email,
-                fullName: u.name,
-                avatar: u.picture,
-                googleId: u.sub
-              });
-              navigate('/donation');
-            } catch (err) {
-              setError(err.message || 'Google ilə giriş xətası.');
-            } finally {
-              setGoogleLoading(false);
-            }
-          }
-        }
-      });
-      client.requestAccessToken({ prompt: 'select_account' });
-      return;
-    }
-
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '1048598402123-indoaz.apps.googleusercontent.com';
-    const redirectUri = window.location.origin + '/donation';
-    const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=token&scope=email%20profile%20openid&prompt=select_account`;
-    
-    window.location.href = googleAuthUrl;
+    startGoogleOAuth({
+      onSuccess: () => {
+        setGoogleLoading(false);
+        navigate('/donation');
+      },
+      onError: (msg) => {
+        setGoogleLoading(false);
+        setError(msg);
+      }
+    });
   };
 
   // 2. Standard Email OTP Login
@@ -69,15 +44,14 @@ export default function LoginPage() {
     }
 
     try {
-      const res = await register({
+      await register({
         email: email.trim(),
         fullName: email.split('@')[0]
       });
 
       navigate('/otp', { 
         state: { 
-          email: email.trim(),
-          debugOtp: res.debugOtp 
+          email: email.trim()
         } 
       });
     } catch (err) {
@@ -86,29 +60,29 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="pt-28 pb-20 bg-[#071E18] text-white min-h-screen flex items-center justify-center relative overflow-hidden">
+    <div className="pt-28 pb-20 bg-[#F4F8F6] dark:bg-[#071E18] text-[#0D2B24] dark:text-white min-h-screen flex items-center justify-center relative overflow-hidden transition-colors duration-300">
       <ParticleAura />
 
       <div className="max-w-md w-full mx-auto px-4 sm:px-6 relative z-10">
-        <div className="slide-glass-card rounded-3xl p-8 sm:p-10 border-white/15 shadow-2xl">
+        <div className="slide-glass-card rounded-3xl p-8 sm:p-10 shadow-2xl">
           
           {/* Header */}
           <div className="text-center space-y-1.5 mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3">
-              <img src="/assets/logo.svg" alt="indo.az" className="w-8 h-8 object-contain filter brightness-0 invert" />
+            <div className="w-12 h-12 rounded-2xl bg-emerald-950/5 dark:bg-white/5 border border-emerald-950/10 dark:border-white/10 flex items-center justify-center mx-auto mb-3">
+              <img src="/assets/logo.svg" alt="indo.az" className="w-8 h-8 object-contain dark:filter dark:brightness-0 dark:invert" />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D2B24] dark:text-white tracking-tight">
               Daxil Olun
             </h2>
-            <p className="text-xs sm:text-sm text-gray-300">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-gray-300">
               Platformaya sürətli və təhlükəsiz giriş
             </p>
           </div>
 
           {/* Error Alert */}
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs sm:text-sm flex items-start gap-2.5 animate-in fade-in">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+            <div className="mb-6 p-4 rounded-xl bg-rose-500/10 dark:bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs sm:text-sm flex items-start gap-2.5 animate-in fade-in">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" />
               <span>{error}</span>
             </div>
           )}
@@ -119,7 +93,7 @@ export default function LoginPage() {
               type="button"
               onClick={handleGoogleDirect}
               disabled={googleLoading}
-              className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all shadow-lg shadow-black/20 cursor-pointer"
+              className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-emerald-50/50 dark:hover:bg-gray-100 text-gray-900 border border-emerald-950/15 dark:border-transparent font-bold text-xs sm:text-sm flex items-center justify-center gap-3 transition-all shadow-md shadow-emerald-950/5 dark:shadow-black/20 cursor-pointer"
             >
               {googleLoading ? (
                 <div className="w-4 h-4 border-2 border-gray-900 border-t-transparent rounded-full animate-spin"></div>
@@ -130,7 +104,7 @@ export default function LoginPage() {
                 </>
               )}
             </button>
-            <p className="text-[11px] text-center text-gray-400">
+            <p className="text-[11px] text-center text-slate-500 dark:text-gray-400">
               Google hesabı olanlar üçün: Tək kliklə dərhal giriş
             </p>
           </div>
@@ -138,9 +112,9 @@ export default function LoginPage() {
           {/* Divider */}
           <div className="relative my-6 text-center">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-white/10"></div>
+              <div className="w-full border-t border-emerald-950/10 dark:border-white/10"></div>
             </div>
-            <span className="relative px-3 bg-[#0c2b23] text-xs text-gray-400 uppercase tracking-wider">
+            <span className="relative px-3 bg-white dark:bg-[#0c2b23] text-xs text-slate-500 dark:text-gray-400 uppercase tracking-wider rounded-full">
               və ya e-poçt ilə
             </span>
           </div>
@@ -150,16 +124,16 @@ export default function LoginPage() {
             
             {/* Email */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-gray-200">Gmail / E-poçt Ünvanı</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-gray-200">Gmail / E-poçt Ünvanı</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-slate-400 dark:text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   placeholder="adiniz@gmail.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder-gray-500 text-sm focus:outline-none focus:border-[#5ECDAF] transition-all"
+                  className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white dark:bg-white/5 border border-emerald-950/15 dark:border-white/15 text-[#0D2B24] dark:text-white placeholder-slate-400 dark:placeholder-gray-500 text-sm focus:outline-none focus:border-[#007052] dark:focus:border-[#5ECDAF] transition-all"
                 />
               </div>
             </div>
@@ -179,15 +153,15 @@ export default function LoginPage() {
                 </>
               )}
             </button>
-            <p className="text-[11px] text-center text-gray-400">
-              Təsdiqləmə kodu <span className="text-[#5ECDAF]">security.indo.az@gmail.com</span> tərəfindən göndəriləcək
+            <p className="text-[11px] text-center text-slate-500 dark:text-gray-400">
+              Təsdiqləmə kodu <span className="text-[#007052] dark:text-[#5ECDAF] font-semibold">security.indo.az@gmail.com</span> tərəfindən göndəriləcək
             </p>
           </form>
 
           {/* Footer switch */}
-          <div className="mt-8 text-center text-xs text-gray-400">
+          <div className="mt-8 text-center text-xs text-slate-500 dark:text-gray-400">
             Hesabınız yoxdur?{' '}
-            <Link to="/register" className="text-[#5ECDAF] hover:underline font-bold">
+            <Link to="/register" className="text-[#007052] dark:text-[#5ECDAF] hover:underline font-bold">
               Qeydiyyatdan keçin
             </Link>
           </div>

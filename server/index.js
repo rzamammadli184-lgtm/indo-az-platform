@@ -106,13 +106,14 @@ app.post(['/api/auth/register', '/api/auth/send-otp'], async (req, res) => {
     });
 
     // Send OTP via Gmail SMTP from security.indo.az@gmail.com
-    await sendOtpEmail(cleanEmail, otp, displayName);
+    const mailResult = await sendOtpEmail(cleanEmail, otp, displayName);
 
     res.json({
       success: true,
       email: cleanEmail,
-      message: 'Təsdiqləmə kodu e-poçt ünvanınıza göndərildi.',
-      debugOtp: otp
+      message: mailResult?.success
+        ? 'Təsdiqləmə kodu e-poçt ünvanınıza göndərildi.'
+        : 'Təsdiqləmə kodu yaradıldı (SMTP xəbərdarlığı üçün server loqlarına baxın).'
     });
   } catch (error) {
     console.error('Register/OTP error:', error);
@@ -255,12 +256,13 @@ app.post('/api/auth/resend-otp', async (req, res) => {
     pending.lastSentAt = Date.now();
     pendingOtps.set(cleanEmail, pending);
 
-    await sendOtpEmail(cleanEmail, newOtp, pending.fullName);
+    const mailResult = await sendOtpEmail(cleanEmail, newOtp, pending.fullName);
 
     res.json({
       success: true,
-      message: 'Yeni təsdiqləmə kodu e-poçtunuza göndərildi.',
-      debugOtp: process.env.NODE_ENV !== 'production' ? newOtp : undefined
+      message: mailResult?.success
+        ? 'Yeni təsdiqləmə kodu e-poçtunuza göndərildi.'
+        : 'Yeni təsdiqləmə kodu yaradıldı.'
     });
   } catch (error) {
     console.error('Resend OTP error:', error);
